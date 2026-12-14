@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import ConfettiBurst from "./components/ConfettiBurst";
 
 export const dynamic = "force-dynamic";
@@ -6,8 +7,15 @@ const TABNEWS_CONTENTS_API_URL =
   "https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1&strategy=new";
 const TABNEWS_OFFICIAL_URL = "https://www.tabnews.com.br/";
 const API_TIMEOUT_MS = 5000;
+const CACHE_TTL_MS = 60_000;
+const DIGITS_ONLY_REGEX = /^\d+$/;
+const NUMBER_FORMATTER = new Intl.NumberFormat("pt-BR");
 
-async function getTabNewsTotalContents() {
+let cachedTotal = null;
+let cachedExpiresAt = 0;
+let inFlightTotalPromise = null;
+
+async function fetchTabNewsTotalContents() {
   try {
     const response = await fetch(TABNEWS_CONTENTS_API_URL, {
       cache: "no-store",
@@ -27,7 +35,7 @@ async function getTabNewsTotalContents() {
     const totalHeader = response.headers.get("x-pagination-total-rows")?.trim();
     await response.body?.cancel();
 
-    if (!totalHeader || !/^\d+$/.test(totalHeader)) {
+    if (!totalHeader || !DIGITS_ONLY_REGEX.test(totalHeader)) {
       throw new Error(
         `Cabeçalho x-pagination-total-rows inválido: "${totalHeader ?? ""}"`
       );
@@ -46,13 +54,57 @@ async function getTabNewsTotalContents() {
   }
 }
 
-export default async function Home() {
-  const totalContents = await getTabNewsTotalContents();
-  const formattedTotal =
-    totalContents !== null
-      ? new Intl.NumberFormat("pt-BR").format(totalContents)
-      : null;
+async function getTabNewsTotalContents() {
+  const now = Date.now();
 
+  if (cachedTotal !== null && now < cachedExpiresAt) {
+    return cachedTotal;
+  }
+
+  if (!inFlightTotalPromise) {
+    inFlightTotalPromise = fetchTabNewsTotalContents()
+      .then((total) => {
+        if (total !== null) {
+          cachedTotal = total;
+          cachedExpiresAt = Date.now() + CACHE_TTL_MS;
+        }
+        return total;
+      })
+      .finally(() => {
+        inFlightTotalPromise = null;
+      });
+  }
+
+  return inFlightTotalPromise;
+}
+
+const metricFallbackSkeleton = (
+  <p
+    className="metricSkeleton"
+    role="status"
+    aria-label="Carregando total de conteúdos"
+  >
+    <span className="metricSkeletonBar" aria-hidden="true" />
+  </p>
+);
+
+async function TabNewsTotalMetric() {
+  const totalContents = await getTabNewsTotalContents();
+
+  if (totalContents === null) {
+    return (
+      <p className="metricFallback">
+        Não foi possível consultar o total no momento.
+      </p>
+    );
+  }
+
+  return (
+    <p className="metricValue">{NUMBER_FORMATTER.format(totalContents)}</p>
+  );
+}
+
+export default function Home() {
   return (
     <main className="page">
       <ConfettiBurst />
@@ -74,13 +126,9 @@ export default async function Home() {
           <p className="metricLabel">
             Total de conteúdos publicados no TabNews
           </p>
-          {formattedTotal !== null ? (
-            <p className="metricValue">{formattedTotal}</p>
-          ) : (
-            <p className="metricFallback">
-              Não foi possível consultar o total no momento.
-            </p>
-          )}
+          <Suspense fallback={metricFallbackSkeleton}>
+            <TabNewsTotalMetric />
+          </Suspense>
         </div>
 
         <a
