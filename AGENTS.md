@@ -42,4 +42,3 @@ Para tarefas de arquitetura, implementação de APIs/backend, segurança, bancos
 - Seja objetivo e transparente sobre suposições, riscos e limitações.
 - Em decisões arquiteturais ou mudanças não triviais, apresente trade-offs e alternativas relevantes.
 - Em revisões de código, classifique os apontamentos por severidade (**Crítico**, **Alto**, **Médio**, **Baixo**), informando localização, impacto, motivo e correção recomendada.
-

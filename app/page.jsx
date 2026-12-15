@@ -28,7 +28,7 @@ async function fetchTabNewsTotalContents() {
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error(
-        `API pública do TabNews respondeu com status ${response.status}`
+        `API pública do TabNews respondeu com status ${response.status}`,
       );
     }
 
@@ -37,7 +37,7 @@ async function fetchTabNewsTotalContents() {
 
     if (!totalHeader || !DIGITS_ONLY_REGEX.test(totalHeader)) {
       throw new Error(
-        `Cabeçalho x-pagination-total-rows inválido: "${totalHeader ?? ""}"`
+        `Cabeçalho x-pagination-total-rows inválido: "${totalHeader ?? ""}"`,
       );
     }
 

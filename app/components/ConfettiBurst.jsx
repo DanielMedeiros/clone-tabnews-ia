@@ -24,11 +24,10 @@ export default function ConfettiBurst() {
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
-      setIsActive(false);
       return;
     }
 
@@ -42,7 +41,7 @@ export default function ConfettiBurst() {
       setViewport((prev) =>
         prev && prev.width === width && prev.height === height
           ? prev
-          : { width, height }
+          : { width, height },
       );
     };
 
