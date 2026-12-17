@@ -113,7 +113,7 @@ export default function Home() {
         <span className="badge">TabNews</span>
 
         <h1 id="page-title" className="title">
-          Home quebrada (teste de CI)
+          Em Construção
         </h1>
 
         <p className="description">
