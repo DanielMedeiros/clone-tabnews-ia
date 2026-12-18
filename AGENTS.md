@@ -13,6 +13,9 @@
 - Desenvolvimento: `npm run dev`
 - Build de produção: `npm run build`
 - Execução em produção: `npm run start`
+- Testes E2E (build + Vitest): `npm test`
+- Lint e formatação: `npm run lint` e `npm run format:check`
+- Serviços locais (PostgreSQL via Docker): `npm run services:up`, `npm run services:stop` e `npm run services:down`
 
 ## Skill de Referência
 
@@ -32,9 +35,14 @@ Para tarefas de arquitetura, implementação de APIs/backend, segurança, bancos
 - Nunca inclua credenciais, tokens ou dados sensíveis no código ou em arquivos versionados.
 - Considere concorrência, idempotência e limites de recursos antes de otimizações prematuras.
 
+## Testes E2E Obrigatórios por Rota
+
+- **Cobertura obrigatória:** Toda rota da aplicação (páginas em `app/` e endpoints em `app/api/`) deve possuir um teste E2E em `tests/`.
+- **Servidor e banco reais:** Os testes E2E devem fazer requisições HTTP reais contra o servidor Next.js em execução e acessar o banco de dados PostgreSQL real — não substitua o servidor nem o banco por mocks ao validar rotas.
+
 ## Verificação Antes de Concluir
 
-- Após alterações de código, valide o projeto executando `npm run build` (e testes/lint assim que forem configurados no `package.json`).
+- Após alterações de código, valide o projeto executando `npm test` (que executa `npm run build` e os testes E2E com o banco local ativo via `npm run services:up`), além de `npm run lint` e `npm run format:check`.
 - Caso algum comando não possa ser executado, informe explicitamente o que não foi verificado.
 
 ## Comunicação Técnica
@@ -42,3 +50,4 @@ Para tarefas de arquitetura, implementação de APIs/backend, segurança, bancos
 - Seja objetivo e transparente sobre suposições, riscos e limitações.
 - Em decisões arquiteturais ou mudanças não triviais, apresente trade-offs e alternativas relevantes.
 - Em revisões de código, classifique os apontamentos por severidade (**Crítico**, **Alto**, **Médio**, **Baixo**), informando localização, impacto, motivo e correção recomendada.
+- **Pull Requests:** Todo PR deve sempre incluir uma descrição clara em português (`pt-BR`) com resumo das alterações, decisões relevantes e validações executadas.

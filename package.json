@@ -11,10 +11,14 @@
     "lint:fix": "eslint --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "services:up": "docker compose -f infra/compose.yaml --env-file .env.development up -d",
+    "services:stop": "docker compose -f infra/compose.yaml --env-file .env.development stop",
+    "services:down": "docker compose -f infra/compose.yaml --env-file .env.development down",
     "prepare": "husky"
   },
   "dependencies": {
     "next": "16.4.5",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-confetti": "^6.4.0",
     "react-dom": "^19.0.0"

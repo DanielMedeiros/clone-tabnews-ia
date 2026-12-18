@@ -1,9 +1,10 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { parseEnv } from "node:util";
 
 const HOST = "127.0.0.1";
 const SERVER_READY_TIMEOUT_MS = 30_000;
@@ -169,6 +170,21 @@ async function waitForServerReady(baseUrl, child, getLogs, getSpawnError) {
   );
 }
 
+function loadDevelopmentEnv(baseEnv) {
+  const envPath = path.resolve(process.cwd(), ".env.development");
+
+  if (!existsSync(envPath)) {
+    return baseEnv;
+  }
+
+  const parsedEnv = parseEnv(readFileSync(envPath, "utf8"));
+
+  return {
+    ...parsedEnv,
+    ...baseEnv,
+  };
+}
+
 export async function setup({ provide }) {
   const buildIdPath = path.resolve(process.cwd(), ".next", "BUILD_ID");
 
@@ -181,6 +197,7 @@ export async function setup({ provide }) {
   const port = await getAvailablePort();
   const baseUrl = `http://${HOST}:${port}`;
   const nextBinPath = require.resolve("next/dist/bin/next");
+  const serverEnv = loadDevelopmentEnv(process.env);
 
   const serverProcess = spawn(
     process.execPath,
@@ -188,7 +205,7 @@ export async function setup({ provide }) {
     {
       cwd: process.cwd(),
       env: {
-        ...process.env,
+        ...serverEnv,
         NODE_ENV: "production",
       },
       stdio: ["ignore", "pipe", "pipe"],
