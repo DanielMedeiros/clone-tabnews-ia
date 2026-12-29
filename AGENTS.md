@@ -45,6 +45,12 @@ Para tarefas de arquitetura, implementação de APIs/backend, segurança, bancos
 - Após alterações de código, valide o projeto executando `npm test` (que executa `npm run build` e os testes E2E com o banco local ativo via `npm run services:up`), além de `npm run lint` e `npm run format:check`.
 - Caso algum comando não possa ser executado, informe explicitamente o que não foi verificado.
 
+## Fluxo de Trabalho (GitHub Flow)
+
+- **Branch a partir da `main` atualizada:** Toda alteração deve seguir o GitHub Flow, criando uma branch dedicada sempre a partir da `main` atualizada (`git checkout main` e `git pull`). Nunca trabalhe diretamente na `main`.
+- **Pull Request para integração:** Abra um Pull Request para a `main` com descrição clara em português (`pt-BR`), valide os checks/revisões e só então faça o merge.
+- **Limpeza após o merge:** Depois do merge do PR, atualize a `main` local e apague tanto a branch local quanto a branch remota da tarefa.
+
 ## Comunicação Técnica
 
 - Seja objetivo e transparente sobre suposições, riscos e limitações.
